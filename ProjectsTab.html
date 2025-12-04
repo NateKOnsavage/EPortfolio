@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nate Konsavage - Projects</title>
+    
+    <!-- Link to your main website stylesheet for the layout -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Tailwind CSS (Used ONLY for the inner game styling) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Game Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+    <style>
+        /* Fade animation for the game */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Transition for bar heights in visualizer */
+        .bar-transition {
+            transition: height 0.3s ease, background-color 0.3s ease;
+        }
+        /* Bounce animation for the bug */
+        @keyframes bugPop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        /* Floating Score Animation */
+        @keyframes floatUp {
+            0% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -40px) scale(1.5); opacity: 0; }
+        }
+
+        .bug-icon {
+            animation: bugPop 0.2s ease-out;
+            cursor: pointer;
+            transition: transform 0.1s;
+            z-index: 20;
+            /* Fixes for unwanted lines/highlighting */
+            user-select: none;
+            -webkit-user-select: none;
+            outline: none;
+            border: none;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bug-icon:active {
+            transform: scale(0.9);
+        }
+        /* Style for the floating points text */
+        .score-popup {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            font-weight: 800;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 0px #fff;
+            animation: floatUp 0.6s ease-out forwards;
+            pointer-events: none; /* Ensure clicks pass through */
+            z-index: 30;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Standard Header -->
+    <div class="header">
+        <h1>Nate Konsavage</h1>
+    </div>
+
+    <!-- Standard Navigation Bar -->
+    <nav class="navbar">
+        <ul>
+            <li><a href="index.html">Home (About Me)</a></li>
+            <li><a href="education.html">Education</a></li>
+            <li><a href="experience.html">Work Experience</a></li>
+            <!-- This page is active -->
+            <li><a href="ProjectsTab.html" class="active">Projects</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content Area -->
+    <div class="main-container">
+        <!-- We use your standard content-box to keep the look consistent -->
+        <div class="content-box">
+            
+            <section class="content-section">
+                <h2>Interactive Projects</h2>
+                <hr>
+                <p>
+                    Below is a collection of interactive tools and games I have built.
+                </p>
+
+                <!-- PROJECTS CONTAINER (Styled with Tailwind) -->
+                <div class="mt-8 not-prose text-left font-sans">
+                    
+                    <!-- 1. QUIZBOWL APP -->
+                    <div class="bg-white rounded-xl shadow-lg border border-indigo-100 overflow-hidden mb-12 fade-in">
+                        <div class="bg-indigo-600 p-4 flex justify-between items-center text-white">
+                            <h3 class="font-bold text-lg m-0 text-white"><i class="fas fa-question-circle mr-2"></i>Quizbowl Challenge</h3>
+                            <div class="text-sm bg-indigo-700 px-3 py-1 rounded-full">
+                                Score: <span id="score-display">0</span> | Streak: <span id="streak-display">0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6 md:p-8">
+                            <!-- Game Start / Selection Screen -->
+                            <div id="quiz-start" class="text-center py-6">
+                                <i class="fas fa-graduation-cap text-6xl text-indigo-200 mb-4"></i>
+                                <h4 class="text-2xl font-bold text-slate-800 mb-4">Select a Course</h4>
+                                <p class="text-slate-600 mb-6">Choose a subject to begin your 5-question multiple choice quiz.</p>
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-w-2xl mx-auto">
+                                    <button onclick="startQuiz('History')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-4 rounded-lg shadow transition border-0 cursor-pointer"><i class="fas fa-landmark mr-2"></i>History</button>
+                                    <button onclick="startQuiz('Coding')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow transition border-0 cursor-pointer"><i class="fas fa-code mr-2"></i>Coding</button>
+                                    <button onclick="startQuiz('Theater')" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-4 rounded-lg shadow transition border-0 cursor-pointer"><i class="fas fa-theater-masks mr-2"></i>Theater</button>
+                                    <button onclick="startQuiz('Organizational Behavior')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg shadow transition border-0 cursor-pointer"><i class="fas fa-users mr-2"></i>Org Behavior</button>
+                                    <button onclick="startQuiz('Database Management')" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-3 px-4 rounded-lg shadow transition border-0 cursor-pointer sm:col-span-2 md:col-span-1"><i class="fas fa-database mr-2"></i>Databases</button>
+                                </div>
+                            </div>
+
+                            <!-- Game Active Screen -->
+                            <div id="quiz-active" class="hidden">
+                                <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-2">
+                                    <div class="flex text-xs font-bold text-slate-400 uppercase tracking-wide">
+                                        <span id="category-display">Category</span>
+                                        <span class="mx-2">|</span>
+                                        <span id="progress-display">Question 1/5</span>
+                                    </div>
+                                    <button onclick="exitQuiz()" class="text-xs text-slate-500 hover:text-red-600 font-bold uppercase tracking-wide transition border-0 bg-transparent cursor-pointer flex items-center">
+                                        <i class="fas fa-times-circle mr-1 text-sm"></i> Exit Quiz
+                                    </button>
+                                </div>
+                                <div class="mb-6 bg-slate-50 p-6 rounded-lg border border-slate-200 min-h-[100px] flex items-center justify-center text-center">
+                                    <p id="question-text" class="text-lg md:text-xl text-slate-800 font-medium leading-relaxed m-0"></p>
+                                </div>
+                                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+                                <button onclick="nextQuestion()" id="next-btn" class="hidden w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-6 rounded-lg shadow transition border-0 cursor-pointer">
+                                    Next Question <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                                <div id="feedback-msg" class="mt-4 hidden p-4 rounded-lg text-center"></div>
+                            </div>
+
+                            <!-- Game Over Screen -->
+                            <div id="quiz-end" class="hidden text-center py-10">
+                                <i class="fas fa-trophy text-6xl text-yellow-400 mb-4"></i>
+                                <h4 class="text-2xl font-bold text-slate-800 mb-2">Quiz Complete!</h4>
+                                <p class="text-lg text-slate-600 mb-6">Final Score: <span id="final-score" class="font-bold text-indigo-600"></span></p>
+                                <button onclick="resetQuiz()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-6 rounded-lg transition border-0 cursor-pointer">
+                                    Choose Another Course
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRID FOR SMALLER TOOLS -->
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 mt-8">More Interactive Tools</h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        
+                        <!-- 2. TIC TAC TOE GAME -->
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col items-center text-center">
+                            <div class="w-full flex justify-between items-center mb-4 border-b border-slate-100 pb-2">
+                                <div class="text-left">
+                                    <h4 class="text-lg font-bold text-slate-900 m-0"><i class="fas fa-gamepad text-indigo-600 mr-2"></i>Tic-Tac-Toe</h4>
+                                    <div class="text-xs text-slate-500 mt-1 font-medium">
+                                        <i class="fas fa-trophy text-yellow-500 mr-1"></i>Wins: 
+                                        <span id="ttt-wins" class="bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded-md font-bold ml-1">0</span>
+                                    </div>
+                                </div>
+                                <span id="ttt-status" class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded">Your Turn (X)</span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 mb-4">
+                                <div onclick="tttClick(0)" id="cell-0" class="h-16 w-16 bg-slate-100 rounded-lg flex items-center justify-center text-3xl font-bold text-slate-700 cursor-pointer hover:bg-indigo-50 transition shadow-inner"></div>
+                                <div onclick="tttClick(1)" id="cell-1" class="h-16 w-16 bg-slate-100 rounded-lg flex items-center justify-center text-3xl font-bold text-slate-700 cursor-pointer hover:bg-indigo-50 transition shadow-inner"></div>
+                                <div onclick="tttClick(2)" id="cell-2" class="h-16 w-16 bg-slate-100 rounded-lg flex items-center justify-center text-3xl font-bold text-slate-700 cursor-pointer hover:bg-indigo-50 transition shadow-inner"></div>
+                                <div onclick="tttClick(3)" id="cell-3" class="h-16 w-16 bg-slate-100 rounded-lg flex items-center justify-center text-3xl font-bold text-slate-700 cursor-pointer hover:bg-indigo-50 transition shadow-inner"></div>
+                                <div onclick="tttClick(4)" id="cell-4" class="h-16 w-16 bg-slate-100 rounded-lg flex items-center justify-center text-3xl font-bold text-slate-700 cursor-pointer hover:bg-indigo-50 transition shadow-inner"></div>
+                                <div onclick="tttClick(5)" id="cell-5" class="h-16 w-16 bg-slate-100 rounded-lg flex items-center justify-center text-3xl font-bold text-slate-700 cursor-pointer hover:bg-indigo-50 transition shadow-inner"></div>
+                                <div onclick="tttClick(6)" id="cell-6" class="h-16 w-16 bg-slate-100 rounded-lg flex items-center justify-center text-3xl font-bold text-slate-700 cursor-pointer hover:bg-indigo-50 transition shadow-inner"></div>
+                                <div onclick="tttClick(7)" id="cell-7" class="h-16 w-16 bg-slate-100 rounded-lg flex items-center justify-center text-3xl font-bold text-slate-700 cursor-pointer hover:bg-indigo-50 transition shadow-inner"></div>
+                                <div onclick="tttClick(8)" id="cell-8" class="h-16 w-16 bg-slate-100 rounded-lg flex items-center justify-center text-3xl font-bold text-slate-700 cursor-pointer hover:bg-indigo-50 transition shadow-inner"></div>
+                            </div>
+
+                            <button onclick="resetTTT()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 rounded-lg transition border-0 cursor-pointer focus:outline-none focus:ring-0">
+                                Restart Game
+                            </button>
+                        </div>
+
+                        <!-- 3. DYNAMIC DATA VISUALIZER -->
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col">
+                            <div class="w-full flex justify-between items-center mb-4 border-b border-slate-100 pb-2">
+                                <h4 class="text-lg font-bold text-slate-900 m-0"><i class="fas fa-chart-line text-rose-500 mr-2"></i>Data Visualizer</h4>
+                                <div class="flex space-x-2">
+                                    <button onclick="setChartType('bar')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-1 rounded transition border-0 cursor-pointer focus:outline-none" title="Bar Chart"><i class="fas fa-chart-bar"></i></button>
+                                    <button onclick="setChartType('line')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-1 rounded transition border-0 cursor-pointer focus:outline-none" title="Line Chart"><i class="fas fa-chart-line"></i></button>
+                                    <button onclick="setChartType('pie')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-1 rounded transition border-0 cursor-pointer focus:outline-none" title="Pie Chart"><i class="fas fa-chart-pie"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between items-end mb-2">
+                                <p class="text-sm text-slate-500">Enter numbers (comma separated):</p>
+                                <button onclick="randomizeData()" class="text-xs text-indigo-500 hover:text-indigo-700 font-semibold bg-transparent border-0 cursor-pointer focus:outline-none">Randomize</button>
+                            </div>
+                            
+                            <input type="text" id="data-input" placeholder="e.g. 10, 50, 25, 80, 100" 
+                                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 mb-4 transition"
+                                oninput="updateChart()">
+                            
+                            <!-- Stats Row -->
+                            <div id="stats-container" class="flex justify-between text-xs text-slate-500 mb-4 px-1 hidden">
+                                <span>Max: <b id="stat-max" class="text-slate-700">0</b></span>
+                                <span>Min: <b id="stat-min" class="text-slate-700">0</b></span>
+                                <span>Avg: <b id="stat-avg" class="text-slate-700">0</b></span>
+                            </div>
+
+                            <!-- Chart Container -->
+                            <div class="flex-grow bg-slate-50 border border-slate-200 rounded-lg p-4 w-full h-48 relative flex items-end justify-center overflow-hidden" id="chart-container">
+                                <p class="text-slate-400 text-xs self-center absolute">Chart will appear here...</p>
+                            </div>
+                            
+                            <div class="mt-2 text-xs text-slate-400 text-center w-full">
+                                Real-time reactive analytics
+                            </div>
+                        </div>
+
+                        <!-- 4. WHACK-A-BUG GAME (NEW) -->
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 md:col-span-2 flex flex-col items-center">
+                            <div class="w-full flex justify-between items-center mb-4 border-b border-slate-100 pb-2">
+                                <h4 class="text-lg font-bold text-slate-900 m-0"><i class="fas fa-bug text-red-500 mr-2"></i>Whack-a-Bug</h4>
+                                <div class="flex items-center space-x-4">
+                                    <!-- High Score & Score -->
+                                    <div class="text-xs font-bold text-slate-500">High Score: <span id="bug-high-score" class="text-purple-600">0</span></div>
+                                    <!-- Updated: Default time is now 30s -->
+                                    <div class="text-sm font-bold text-slate-500">Time: <span id="bug-timer" class="text-indigo-600">30s</span></div>
+                                    <div class="text-sm font-bold text-slate-500">Score: <span id="bug-score" class="text-green-600">0</span></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Flex Container for Key + Game Field -->
+                            <div class="w-full flex flex-col md:flex-row gap-6 items-start">
+                                
+                                <!-- LEFT: Score Key -->
+                                <!-- Updated: Compact sizing with w-auto and h-fit, reduced padding -->
+                                <div class="w-full md:w-auto h-fit bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex flex-col justify-center space-y-2 shadow-sm min-w-[140px]">
+                                    <h5 class="text-sm font-bold text-slate-700 border-b border-slate-300 pb-1 mb-1">Score Key</h5>
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-bug text-red-600 text-xl w-6 text-center"></i>
+                                        <span class="text-xs font-bold text-slate-600">+1 Point</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-bug text-green-600 text-xl w-6 text-center"></i>
+                                        <span class="text-xs font-bold text-slate-600">+2 Points</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-bug text-purple-600 text-xl w-6 text-center"></i>
+                                        <div class="flex flex-col">
+                                            <span class="text-xs font-bold text-slate-600">+4 Points</span>
+                                            <span class="text-[10px] text-slate-400 italic leading-none">3 Hits</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-bug text-blue-600 text-xl w-6 text-center"></i>
+                                        <span class="text-xs font-bold text-slate-600">+5 Points</span>
+                                    </div>
+                                </div>
+
+                                <!-- RIGHT: Game Field -->
+                                <div class="flex-1 w-full flex flex-col items-center relative">
+                                    <div id="bug-field" class="w-full h-48 bg-green-100 rounded-lg border-2 border-green-300 relative overflow-hidden mb-4 cursor-crosshair shadow-inner">
+                                        <!-- Bug will appear here -->
+                                    </div>
+                                    
+                                    <!-- Game Over Message Overlay -->
+                                    <div id="game-over-msg" class="hidden absolute top-0 left-0 w-full h-48 flex flex-col items-center justify-center bg-slate-900 bg-opacity-70 rounded-lg z-30">
+                                        <h3 class="text-2xl font-bold text-white mb-1">Game Over!</h3>
+                                        <p class="text-white font-medium">Final Score: <span id="final-bug-score" class="text-yellow-400 font-bold">0</span></p>
+                                    </div>
+
+                                    <div class="flex gap-2">
+                                        <!-- Added focus:outline-none to buttons -->
+                                        <button onclick="startBugGame()" id="bug-start-btn" class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg shadow transition border-0 cursor-pointer focus:outline-none active:outline-none focus:ring-0">
+                                            Start Game
+                                        </button>
+                                        <button onclick="stopBugGame()" id="bug-stop-btn" class="hidden w-full md:w-auto bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg shadow transition border-0 cursor-pointer focus:outline-none active:outline-none focus:ring-0">
+                                            Stop
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </div>
+
+    <!-- Standard Footer -->
+    <footer>
+        <p>© <span id="copyright-year">2025</span> Nate Konsavage. All rights reserved.</p>
+    </footer>
+
+    <!-- Link the JavaScript file for year update -->
+    <script src="script.js"></script>
+
+    <script>
+        /* =========================================
+           1. QUIZBOWL LOGIC
+           ========================================= */
+        const allQuestions = [
+            { category: "History", question: "Which Roman leader was assassinated by a group of senators on the Ides of March in 44 BC?", options: ["Julius Caesar", "Augustus", "Nero", "Caligula"], answer: "Julius Caesar" },
+            { category: "History", question: "Who was the first President of the United States?", options: ["Thomas Jefferson", "George Washington", "John Adams", "Benjamin Franklin"], answer: "George Washington" },
+            { category: "History", question: "In which country would you find the Great Pyramids of Giza?", options: ["Mexico", "Sudan", "Egypt", "Iraq"], answer: "Egypt" },
+            { category: "History", question: "What global conflict lasted from 1939 to 1945?", options: ["World War I", "Vietnam War", "Korean War", "World War II"], answer: "World War II" },
+            { category: "History", question: "Who is credited with writing the Declaration of Independence?", options: ["George Washington", "Thomas Jefferson", "Alexander Hamilton", "John Hancock"], answer: "Thomas Jefferson" },
+            { category: "Coding", question: "In Python, which keyword is used to define a new function?", options: ["func", "def", "function", "define"], answer: "def" },
+            { category: "Coding", question: "What does HTML stand for?", options: ["Hypertext Markup Language", "High Tech Modern Language", "Hyper Transfer Mode Link", "Home Tool Markup Language"], answer: "Hypertext Markup Language" },
+            { category: "Coding", question: "In JavaScript, what keyword creates a read-only variable?", options: ["var", "let", "const", "static"], answer: "const" },
+            { category: "Coding", question: "What does CSS stand for?", options: ["Computer Style Sheets", "Creative Style System", "Cascading Style Sheets", "Colorful Style Sheets"], answer: "Cascading Style Sheets" },
+            { category: "Coding", question: "What is the term for a coding error that causes a program to crash?", options: ["Virus", "Feature", "Glitch", "Bug"], answer: "Bug" },
+            { category: "Theater", question: "Which playwright wrote 'Death of a Salesman' and 'The Crucible'?", options: ["Tennessee Williams", "Arthur Miller", "Eugene O'Neill", "Edward Albee"], answer: "Arthur Miller" },
+            { category: "Theater", question: "Who wrote 'Romeo and Juliet'?", options: ["Christopher Marlowe", "Ben Jonson", "William Shakespeare", "Thomas Kyd"], answer: "William Shakespeare" },
+            { category: "Theater", question: "What term describes a speech given by a character alone on stage to reveal their thoughts?", options: ["Monologue", "Dialogue", "Aside", "Soliloquy"], answer: "Soliloquy" },
+            { category: "Theater", question: "Where does the audience sit in a theater?", options: ["The Stage", "The House", "The Wings", "The Pit"], answer: "The House" },
+            { category: "Theater", question: "What is the longest-running show in Broadway history?", options: ["The Lion King", "Chicago", "Cats", "The Phantom of the Opera"], answer: "The Phantom of the Opera" },
+            { category: "Organizational Behavior", question: "Which theory of motivation proposes a hierarchy of needs?", options: ["Maslow's Hierarchy", "Herzberg's Two-Factor", "McGregor's X&Y", "Vroom's Expectancy"], answer: "Maslow's Hierarchy" },
+            { category: "Organizational Behavior", question: "Who proposed Theory X and Theory Y regarding employee motivation?", options: ["Abraham Maslow", "Douglas McGregor", "Elton Mayo", "Frederick Taylor"], answer: "Douglas McGregor" },
+            { category: "Organizational Behavior", question: "Which Big Five personality trait describes someone who is outgoing and energetic?", options: ["Agreeableness", "Neuroticism", "Openness", "Extraversion"], answer: "Extraversion" },
+            { category: "Organizational Behavior", question: "What term refers to the shared values and norms within an organization?", options: ["Organizational Culture", "Organizational Climate", "Structure", "Strategy"], answer: "Organizational Culture" },
+            { category: "Organizational Behavior", question: "Herzberg's Two-Factor theory distinguishes between Hygiene factors and what else?", options: ["Motivators", "Extrinsic Factors", "Maintenance Factors", "Dissatisfiers"], answer: "Motivators" },
+            { category: "Database Management", question: "What specific SQL command is used to retrieve data from a database table?", options: ["GET", "FETCH", "SELECT", "RETRIEVE"], answer: "SELECT" },
+            { category: "Database Management", question: "What is the unique identifier for a row in a database table called?", options: ["Foreign Key", "Primary Key", "Candidate Key", "Unique Key"], answer: "Primary Key" },
+            { category: "Database Management", question: "What does SQL stand for?", options: ["Standard Query Logic", "Simple Query List", "Structured Query Language", "System Question Language"], answer: "Structured Query Language" },
+            { category: "Database Management", question: "Which SQL command is used to remove a table definition and all its data?", options: ["DELETE", "REMOVE", "ERASE", "DROP"], answer: "DROP" },
+            { category: "Database Management", question: "What type of key is used to link two tables together?", options: ["Primary Key", "Foreign Key", "Connector Key", "Link Key"], answer: "Foreign Key" }
+        ];
+
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let streak = 0;
+
+        const startScreen = document.getElementById('quiz-start');
+        const activeScreen = document.getElementById('quiz-active');
+        const endScreen = document.getElementById('quiz-end');
+        const categoryEl = document.getElementById('category-display');
+        const progressEl = document.getElementById('progress-display');
+        const questionEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback-msg');
+        const nextBtn = document.getElementById('next-btn');
+
+        function startQuiz(category) {
+            score = 0;
+            streak = 0;
+            currentQuestionIndex = 0;
+            currentQuestions = allQuestions.filter(q => q.category === category);
+            updateScoreBoard();
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            activeScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function exitQuiz() {
+            activeScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            score = 0;
+            streak = 0;
+            updateScoreBoard();
+        }
+
+        function loadQuestion() {
+            const q = currentQuestions[currentQuestionIndex];
+            categoryEl.textContent = q.category;
+            progressEl.textContent = `Question ${currentQuestionIndex + 1}/${currentQuestions.length}`;
+            questionEl.textContent = q.question;
+            optionsContainer.innerHTML = '';
+            feedbackEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            q.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.textContent = option;
+                btn.className = "bg-white border-2 border-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-lg shadow-sm hover:bg-indigo-50 hover:border-indigo-300 transition w-full text-left cursor-pointer";
+                btn.onclick = () => handleAnswerClick(option, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswerClick(selectedOption, btnElement) {
+            const correctOption = currentQuestions[currentQuestionIndex].answer;
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-not-allowed');
+                if (btn.textContent === correctOption) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                }
+            });
+            feedbackEl.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+
+            if (selectedOption === correctOption) {
+                score += 10 + (streak * 2); 
+                streak++;
+                feedbackEl.innerHTML = `<span class="font-bold text-green-700"><i class="fas fa-check-circle"></i> Correct!</span>`;
+                feedbackEl.className = "mt-4 p-4 rounded-lg bg-green-50 border border-green-200 text-center";
+            } else {
+                streak = 0;
+                feedbackEl.innerHTML = `<span class="font-bold text-red-700"><i class="fas fa-times-circle"></i> Incorrect.</span>`;
+                feedbackEl.className = "mt-4 p-4 rounded-lg bg-red-50 border border-red-200 text-center";
+                btnElement.classList.remove('border-slate-200', 'bg-white');
+                btnElement.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+            }
+            updateScoreBoard();
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        function endQuiz() {
+            activeScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+        }
+
+        function resetQuiz() {
+            exitQuiz();
+        }
+
+        function updateScoreBoard() {
+            document.getElementById('score-display').textContent = score;
+            document.getElementById('streak-display').textContent = streak;
+        }
+
+        /* =========================================
+           2. TIC TAC TOE LOGIC
+           ========================================= */
+        let tttBoard = ['', '', '', '', '', '', '', '', ''];
+        let tttPlayer = 'X';
+        let tttActive = true;
+        const statusDisplay = document.getElementById('ttt-status');
+        let tttUserWins = localStorage.getItem('tttWins') ? parseInt(localStorage.getItem('tttWins')) : 0;
+        const winsDisplay = document.getElementById('ttt-wins');
+        if(winsDisplay) winsDisplay.textContent = tttUserWins;
+        const winningConditions = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+
+        function tttClick(index) {
+            if (tttBoard[index] !== '' || !tttActive || tttPlayer !== 'X') return;
+            tttBoard[index] = tttPlayer;
+            const cell = document.getElementById(`cell-${index}`);
+            cell.textContent = tttPlayer;
+            cell.classList.add('text-indigo-600');
+            if (checkTTTResult()) {
+                statusDisplay.textContent = "Computer is thinking...";
+                setTimeout(computerTurn, 500); 
+            }
+        }
+
+        function computerTurn() {
+            if (!tttActive) return;
+            // 15% chance to make a random mistake
+            const difficultyLevel = 0.85; 
+            const makeMistake = Math.random() > difficultyLevel;
+            if (makeMistake) {
+                let available = [];
+                for(let i=0; i<9; i++) if(tttBoard[i] === '') available.push(i);
+                if(available.length > 0) {
+                    const randomIndex = available[Math.floor(Math.random() * available.length)];
+                    tttBoard[randomIndex] = 'O';
+                    const cell = document.getElementById(`cell-${randomIndex}`);
+                    cell.textContent = 'O';
+                    cell.classList.add('text-rose-500');
+                    checkTTTResult();
+                    return;
+                }
+            }
+            let bestScore = -Infinity;
+            let move;
+            for (let i = 0; i < 9; i++) {
+                if (tttBoard[i] === '') {
+                    tttBoard[i] = 'O';
+                    let score = minimax(tttBoard, 0, false);
+                    tttBoard[i] = '';
+                    if (score > bestScore) {
+                        bestScore = score;
+                        move = i;
+                    }
+                }
+            }
+            if (move !== undefined) {
+                tttBoard[move] = 'O';
+                const cell = document.getElementById(`cell-${move}`);
+                cell.textContent = 'O';
+                cell.classList.add('text-rose-500');
+                checkTTTResult();
+            }
+        }
+
+        function minimax(board, depth, isMaximizing) {
+            let result = checkWinnerForMinimax(board);
+            if (result !== null) {
+                if (result === 'O') return 10 - depth;
+                if (result === 'X') return depth - 10;
+                return 0;
+            }
+            if (isMaximizing) {
+                let bestScore = -Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === '') {
+                        board[i] = 'O';
+                        let score = minimax(board, depth + 1, false);
+                        board[i] = '';
+                        bestScore = Math.max(score, bestScore);
+                    }
+                }
+                return bestScore;
+            } else {
+                let bestScore = Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === '') {
+                        board[i] = 'X';
+                        let score = minimax(board, depth + 1, true);
+                        board[i] = '';
+                        bestScore = Math.min(score, bestScore);
+                    }
+                }
+                return bestScore;
+            }
+        }
+
+        function checkWinnerForMinimax(board) {
+            for (let i = 0; i < 8; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+            }
+            if (!board.includes('')) return 'tie';
+            return null;
+        }
+
+        function checkTTTResult() {
+            let roundWon = false;
+            let winningLine = [];
+            for (let i = 0; i < 8; i++) {
+                const winCondition = winningConditions[i];
+                const a = tttBoard[winCondition[0]];
+                const b = tttBoard[winCondition[1]];
+                const c = tttBoard[winCondition[2]];
+                if (a === '' || b === '' || c === '') continue;
+                if (a === b && b === c) {
+                    roundWon = true;
+                    winningLine = winCondition;
+                    break;
+                }
+            }
+            if (roundWon) {
+                statusDisplay.textContent = tttPlayer === 'X' ? "You Win!" : "Computer Wins!";
+                statusDisplay.className = tttPlayer === 'X' ? "text-xs font-bold text-green-700 bg-green-100 px-2 py-1 rounded" : "text-xs font-bold text-rose-700 bg-rose-100 px-2 py-1 rounded";
+                winningLine.forEach(index => { document.getElementById(`cell-${index}`).classList.add('bg-green-100'); });
+                if (tttPlayer === 'X') {
+                    tttUserWins++;
+                    localStorage.setItem('tttWins', tttUserWins);
+                    if(winsDisplay) winsDisplay.textContent = tttUserWins;
+                }
+                tttActive = false;
+                return false;
+            }
+            if (!tttBoard.includes('')) {
+                statusDisplay.textContent = "Draw!";
+                statusDisplay.className = "text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded";
+                tttActive = false;
+                return false;
+            }
+            tttPlayer = tttPlayer === 'X' ? 'O' : 'X';
+            if(tttPlayer === 'X') statusDisplay.textContent = "Your Turn (X)";
+            return true;
+        }
+
+        function resetTTT() {
+            tttBoard = ['', '', '', '', '', '', '', '', ''];
+            tttPlayer = 'X';
+            tttActive = true;
+            statusDisplay.textContent = "Your Turn (X)";
+            statusDisplay.className = "text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded";
+            for (let i = 0; i < 9; i++) {
+                const cell = document.getElementById(`cell-${i}`);
+                cell.textContent = '';
+                cell.classList.remove('text-indigo-600', 'text-rose-500', 'bg-green-100');
+            }
+        }
+
+        /* =========================================
+           3. DATA VISUALIZER LOGIC
+           ========================================= */
+        let chartType = 'bar';
+        const pieColors = ['#e11d48', '#059669', '#d97706', '#4f46e5', '#9333ea', '#2563eb', '#db2777', '#ea580c'];
+
+        function setChartType(type) {
+            chartType = type;
+            updateChart();
+        }
+
+        function randomizeData() {
+            const randomCount = Math.floor(Math.random() * 6) + 3; // 3 to 8 numbers
+            const data = [];
+            for(let i=0; i<randomCount; i++) {
+                data.push(Math.floor(Math.random() * 100) + 10);
+            }
+            document.getElementById('data-input').value = data.join(', ');
+            updateChart();
+        }
+
+        function updateChart() {
+            const input = document.getElementById('data-input').value;
+            const container = document.getElementById('chart-container');
+            const statsContainer = document.getElementById('stats-container');
+            
+            // Clean logic
+            const data = input.split(',')
+                             .map(val => val.trim())
+                             .filter(val => val !== '')
+                             .map(Number)
+                             .filter(val => !isNaN(val));
+
+            // Clear previous chart
+            container.innerHTML = '';
+
+            if (data.length === 0) {
+                container.innerHTML = '<p class="text-slate-400 text-xs self-center absolute">Chart will appear here...</p>';
+                statsContainer.classList.add('hidden');
+                return;
+            }
+
+            // Show Stats
+            statsContainer.classList.remove('hidden');
+            const maxVal = Math.max(...data);
+            const minVal = Math.min(...data);
+            const avgVal = Math.round(data.reduce((a, b) => a + b, 0) / data.length);
+            
+            document.getElementById('stat-max').textContent = maxVal;
+            document.getElementById('stat-min').textContent = minVal;
+            document.getElementById('stat-avg').textContent = avgVal;
+
+            // Render based on type
+            if (chartType === 'bar') {
+                renderBarChart(container, data, maxVal);
+            } else if (chartType === 'line') {
+                renderLineChart(container, data, maxVal);
+            } else {
+                renderPieChart(container, data);
+            }
+        }
+
+        function renderBarChart(container, data, maxVal) {
+            const wrapper = document.createElement('div');
+            wrapper.className = "w-full h-full flex items-end justify-center space-x-1 sm:space-x-2";
+            
+            data.forEach(val => {
+                const bar = document.createElement('div');
+                let heightPercent = (val / maxVal) * 100;
+                
+                let colorClass = 'bg-rose-400';
+                if (val > maxVal * 0.66) colorClass = 'bg-emerald-400';
+                else if (val > maxVal * 0.33) colorClass = 'bg-amber-400';
+
+                bar.className = `w-full ${colorClass} rounded-t-sm flex items-end justify-center bar-transition relative group cursor-pointer hover:opacity-80`;
+                bar.style.height = `${Math.max(heightPercent, 1)}%`;
+                bar.title = `Value: ${val}`;
+
+                if (heightPercent > 15) {
+                    const text = document.createElement('span');
+                    text.textContent = val;
+                    text.className = "text-[10px] text-white font-bold mb-1 hidden sm:block";
+                    bar.appendChild(text);
+                }
+                wrapper.appendChild(bar);
+            });
+            container.appendChild(wrapper);
+        }
+
+        function renderLineChart(container, data, maxVal) {
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            const padding = 10;
+            
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("width", "100%");
+            svg.setAttribute("height", "100%");
+            svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+            
+            const points = data.map((val, index) => {
+                const x = (index / (data.length - 1 || 1)) * (width - 2 * padding) + padding;
+                const y = height - ((val / maxVal) * (height - 2 * padding) + padding);
+                return `${x},${y}`;
+            }).join(" ");
+
+            const polyline = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+            polyline.setAttribute("fill", "none");
+            polyline.setAttribute("stroke", "#6366f1"); 
+            polyline.setAttribute("stroke-width", "3");
+            polyline.setAttribute("points", points);
+            
+            const areaPoints = `${padding},${height} ${points} ${width-padding},${height}`;
+            const area = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+            area.setAttribute("fill", "rgba(99, 102, 241, 0.2)");
+            area.setAttribute("points", areaPoints);
+
+            svg.appendChild(area);
+            svg.appendChild(polyline);
+
+            data.forEach((val, index) => {
+                const x = (index / (data.length - 1 || 1)) * (width - 2 * padding) + padding;
+                const y = height - ((val / maxVal) * (height - 2 * padding) + padding);
+                
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", x);
+                circle.setAttribute("cy", y);
+                circle.setAttribute("r", "4");
+                circle.setAttribute("fill", "#fff");
+                circle.setAttribute("stroke", "#6366f1");
+                circle.setAttribute("stroke-width", "2");
+                
+                const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+                title.textContent = val;
+                circle.appendChild(title);
+
+                svg.appendChild(circle);
+            });
+
+            container.appendChild(svg);
+        }
+
+        function renderPieChart(container, data) {
+            const total = data.reduce((a,b) => a+b, 0);
+            let startAngle = 0;
+            const size = 150; // SVG Size
+            const cx = 100;   // Center X
+            const cy = 80;    // Center Y (shifted up slightly)
+            const r = 60;     // Radius
+
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("width", "100%");
+            svg.setAttribute("height", "100%");
+            svg.setAttribute("viewBox", "0 0 200 160"); // Custom viewbox
+
+            // Legend Container inside SVG? No, let's overlay HTML or use ForeignObject. 
+            // Better: Just draw the pie in center.
+            
+            data.forEach((val, i) => {
+                const sliceAngle = (val / total) * 2 * Math.PI;
+                const endAngle = startAngle + sliceAngle;
+
+                // Calculate coordinates
+                const x1 = cx + r * Math.cos(startAngle);
+                const y1 = cy + r * Math.sin(startAngle);
+                const x2 = cx + r * Math.cos(endAngle);
+                const y2 = cy + r * Math.sin(endAngle);
+
+                // SVG Path logic for arcs
+                const largeArcFlag = sliceAngle > Math.PI ? 1 : 0;
+                const pathData = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArcFlag} 1 ${x2} ${y2} Z`;
+
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", pathData);
+                path.setAttribute("fill", pieColors[i % pieColors.length]);
+                path.setAttribute("stroke", "#fff");
+                path.setAttribute("stroke-width", "2");
+                
+                const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+                title.textContent = `Value: ${val} (${Math.round(val/total*100)}%)`;
+                path.appendChild(title);
+
+                svg.appendChild(path);
+                startAngle = endAngle;
+            });
+
+            container.appendChild(svg);
+            
+            // Add Mini Legend below chart text
+            const legendDiv = document.createElement('div');
+            legendDiv.className = "absolute bottom-1 left-2 right-2 flex flex-wrap justify-center gap-2 text-[10px] text-slate-500";
+            data.slice(0, 5).forEach((val, i) => { // Limit legend to 5 items to prevent overflow
+                 const span = document.createElement('span');
+                 span.innerHTML = `<span style="color:${pieColors[i % pieColors.length]}">●</span> ${val}`;
+                 legendDiv.appendChild(span);
+            });
+            container.appendChild(legendDiv);
+        }
+
+        /* =========================================
+           4. WHACK-A-BUG LOGIC
+           ========================================= */
+        let bugScore = 0;
+        let bugHighScore = 0; // Session High Score
+        let bugActiveHole = null;
+        let bugGameTimer = null;
+        let bugGameActive = false;
+        let bugTimeLeft = 30; // Updated: 30 seconds
+        let countdownTimer = null;
+        let bugClicks = 0; // Track clicks for current bug (Purple bug logic)
+
+        function startBugGame() {
+            if(bugGameActive) return;
+            bugGameActive = true;
+            bugScore = 0;
+            bugTimeLeft = 30; // Updated: 30 seconds
+            document.getElementById('bug-score').textContent = 0;
+            document.getElementById('bug-timer').textContent = "30s";
+            // Reset and hide Game Over message on restart
+            document.getElementById('game-over-msg').classList.add('hidden');
+            
+            const btn = document.getElementById('bug-start-btn');
+            btn.textContent = "Game Running...";
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            btn.disabled = true;
+
+            // Show Stop Button
+            const stopBtn = document.getElementById('bug-stop-btn');
+            stopBtn.classList.remove('hidden');
+            
+            // Start Movement Loop
+            moveBug();
+            
+            // Start Countdown
+            countdownTimer = setInterval(() => {
+                bugTimeLeft--;
+                document.getElementById('bug-timer').textContent = bugTimeLeft + "s";
+                if(bugTimeLeft <= 0) {
+                    stopBugGame(true); // Pass true to indicate time's up
+                }
+            }, 1000);
+        }
+
+        function moveBug() {
+            if(!bugGameActive) return; // Add this check
+            const field = document.getElementById('bug-field');
+            if (!field) return;
+            
+            // Clear field
+            field.innerHTML = '';
+            
+            // Reset bug clicks for new bug
+            bugClicks = 0;
+            
+            // Create Bug
+            const bug = document.createElement('div');
+            bug.className = 'absolute flex items-center justify-center cursor-pointer bug-icon';
+            bug.style.width = '40px';
+            bug.style.height = '40px';
+            
+            // Random Position (keep within bounds)
+            // Using 10% to 80% to ensure it doesn't clip edge
+            const top = Math.random() * 70 + 10; 
+            const left = Math.random() * 80 + 5; 
+            
+            bug.style.top = top + '%';
+            bug.style.left = left + '%';
+            
+            // Determine Bug Type
+            const rand = Math.random();
+            let points = 1;
+            let colorClass = 'text-red-600';
+            let requiredClicks = 1;
+            
+            // Probabilities Adjusted: Blue increased by ~1%
+            // Blue (5pts): > 0.91 (9%)
+            // Purple (4pts): > 0.76 (15%)
+            // Green (2pts): > 0.61 (15%)
+            // Red (1pt): <= 0.61 (61%)
+            if (rand > 0.91) { // Top 9% -> Blue
+                points = 5;
+                colorClass = 'text-blue-600';
+            } else if (rand > 0.76) { // Next 15% -> Purple (4 pts, 3 clicks)
+                points = 4;
+                colorClass = 'text-purple-600';
+                requiredClicks = 3;
+            } else if (rand > 0.61) { // Next 15% -> Green
+                points = 2;
+                colorClass = 'text-green-600';
+            } else { // Bottom 61% -> Red
+                points = 1;
+                colorClass = 'text-red-600';
+            }
+            
+            bug.innerHTML = `<i class="fas fa-bug text-3xl ${colorClass}"></i>`;
+            
+            // Add click event directly to the bug element
+            bug.onclick = function(e) {
+                // Prevent bubbling if needed, though mostly handled by logic
+                e.stopPropagation();
+                whack(this, points, requiredClicks);
+            };
+            
+            field.appendChild(bug);
+
+            // Determine Duration based on type
+            let duration = 900; // Red bug standard
+            if (points === 2) duration = 750; // Green
+            if (points === 5) duration = 550; // Blue (0.2s faster than previous 750ms)
+            if (points === 4) duration = 1100; // Purple (0.2s longer than Red)
+
+            // Set next move timer
+            // Clear any existing timer just in case, though usually handled by whack/stop
+            if(bugGameTimer) clearTimeout(bugGameTimer);
+            bugGameTimer = setTimeout(moveBug, duration);
+        }
+
+        function whack(bugElement, points, requiredClicks) {
+            if(!bugGameActive) return;
+            
+            bugClicks++;
+            
+            // Check if bug needs more hits (Purple bug logic)
+            if (bugClicks < requiredClicks) {
+                // Visual feedback for hit but not dead
+                bugElement.style.transform = 'scale(0.8)';
+                setTimeout(() => {
+                    if(bugElement) bugElement.style.transform = 'scale(1)'; // Return to normal if still there
+                }, 100);
+                return; // Exit, don't score or respawn yet
+            }
+            
+            // Prevent multiple clicks on the same bug while waiting
+            bugElement.onclick = null; // Disable click to prevent farming points on the dying bug
+            
+            // Clear timer immediately to prevent double move
+            clearTimeout(bugGameTimer);
+
+            bugScore += points;
+            document.getElementById('bug-score').textContent = bugScore;
+            
+            // Visual Feedback
+            // Keep star but add floating text
+            const colorClass = points === 5 ? 'text-blue-600' : (points === 2 ? 'text-green-600' : 'text-yellow-500');
+            
+            bugElement.innerHTML = `
+                <i class="fas fa-star text-3xl text-yellow-400"></i>
+                <span class="score-popup" style="color: ${points === 5 ? '#2563eb' : (points === 2 ? '#16a34a' : (points === 4 ? '#9333ea' : '#ea580c'))}">+${points}</span>
+            `;
+            
+            // Respawn after 0.6 seconds (Fixed pause)
+            setTimeout(() => {
+               moveBug(); 
+            }, 600);
+        }
+
+        function stopBugGame(timeUp = false) {
+            bugGameActive = false;
+            // Clear the TIMEOUT now, not interval
+            clearTimeout(bugGameTimer);
+            clearInterval(countdownTimer);
+            
+            // Check High Score
+            if(bugScore > bugHighScore) {
+                bugHighScore = bugScore;
+                document.getElementById('bug-high-score').textContent = bugHighScore;
+            }
+
+            // Remove bug but leave field clean
+            const field = document.getElementById('bug-field');
+            if(field) field.innerHTML = '';
+            
+            // Show Game Over message if time ran out
+            if(timeUp) {
+                const gameOverMsg = document.getElementById('game-over-msg');
+                document.getElementById('final-bug-score').textContent = bugScore;
+                gameOverMsg.classList.remove('hidden');
+            }
+            
+            const btn = document.getElementById('bug-start-btn');
+            btn.textContent = "Play Again";
+            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            btn.disabled = false;
+
+            // Hide Stop Button
+            const stopBtn = document.getElementById('bug-stop-btn');
+            stopBtn.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
